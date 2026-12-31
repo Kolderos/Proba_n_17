@@ -1,4 +1,4 @@
-# NAV-IA v20 (prototipo en probas)
+# NAV-IA v0.20 (prototipo en probas)
 
 Páxina web para o móbil que avisa con sons, vibración e voz do que hai diante de quen camiña. Está pensada para persoas cegas ou con baixa visión.
 

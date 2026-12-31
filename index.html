@@ -218,7 +218,7 @@ body.v20 .topbar,body.v20 #app,body.v20 nav.bottom,body.v20 #btnEmergency{displa
 
 <!-- ═══ v20: unha soa pantalla, só Paseo ═══ -->
 <main id="v20" hidden>
-  <h1>NAV-IA <span id="vVer">v20</span></h1>
+  <h1>NAV-IA <span id="vVer">v0.20</span></h1>
   <section id="vAviso" aria-labelledby="vAvT">
     <h2 id="vAvT" tabindex="-1" data-t="avT"></h2>
     <p data-t="av1"></p>
@@ -551,7 +551,7 @@ body.v20 .topbar,body.v20 #app,body.v20 nav.bottom,body.v20 #btnEmergency{displa
 const $ = (id) => document.getElementById(id);
 const DENTRO = !!(window.claude && window.claude.use);          // dentro de Claude hai Drive e versión anterior; fóra, non
 let V20 = true; try { V20 = !DENTRO || localStorage.getItem("navia.version") !== "19.8"; } catch (e) {}
-let VERSION = V20 ? "v20" : "v19.8";
+let VERSION = V20 ? "v0.20" : "v0.19.8";
 const conGPS = "geolocation" in navigator && !DENTRO;           // as páxinas de Claude non poden ler a posición
 let lastError = "";
 function reportError(msg) {
@@ -3345,7 +3345,7 @@ function vPaint() {
 }
 function setVersion(v, start) {
   if (!start) { if (live.on) stopLive(); if (PV.on) pvStop(); demoOff(); GT.kill(); try { localStorage.setItem("navia.version", v); } catch (e) {} }
-  V20 = !DENTRO || v !== "19.8"; VERSION = V20 ? "v20" : "v19.8"; document.body.classList.toggle("v20", V20); $("v20").hidden = !V20; $("vSel").hidden = !DENTRO; $("vSelV").value = V20 ? "20" : "19.8";
+  V20 = !DENTRO || v !== "19.8"; VERSION = V20 ? "v0.20" : "v0.19.8"; document.body.classList.toggle("v20", V20); $("v20").hidden = !V20; $("vSel").hidden = !DENTRO; $("vSelV").value = V20 ? "20" : "19.8";
   for (const { e, m, to } of vMOV) if (V20) $(to).append(e); else m.after(e);
   if (V20) { document.querySelector('.nav-btn[data-page="radar"]').click(); const m = settings.mode; setMode("paseo", true); settings.mode = m; saveSettings(); let ok = false; try { ok = localStorage.getItem("navia.aviso") === "20"; } catch (e) {} $("vAviso").hidden = ok; $("vPaseo").hidden = $("vMore").hidden = !ok; vPaint(); if (!ok) $("vMore").hidden = true; }
   else { document.documentElement.lang = "es"; $("liveMsg").removeAttribute("aria-live"); setT($("btnPvPend"), "Subir pendientes"); $("pvMsg").hidden = $("pvState").hidden = false; $("vSelL").textContent = "Versión"; setMode(MODE_LABEL[settings.mode] && settings.mode !== "pausa" ? settings.mode : "interior", true); }
