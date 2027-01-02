@@ -227,6 +227,7 @@ body.v20 .topbar,body.v20 #app,body.v20 nav.bottom,body.v20 #btnEmergency{displa
   </section>
   <section id="vPaseo" aria-labelledby="vPaT">
     <h2 id="vPaT" class="sr-only" data-t="paseo"></h2>
+    <p id="vXp" hidden data-t="xp"></p>
     <button class="vb vp vgo" id="vGo"></button>
     <div id="vsMsg"></div>
     <div class="vlive" id="vLive" hidden>
@@ -262,7 +263,7 @@ body.v20 .topbar,body.v20 #app,body.v20 nav.bottom,body.v20 #btnEmergency{displa
     <p class="vlic" data-t="lic"></p>
   </div>
 </main>
-<div id="vSel" hidden><label for="vSelV" id="vSelL">Versión</label><select id="vSelV"><option value="20">v20 · Paseo</option><option value="19.8">v19.8 · completa (anterior)</option></select></div>
+<div id="vSel" hidden><label for="vSelV" id="vSelL">Versión</label><select id="vSelV"><option value="20">v0.20 · Paseo, estable de probas</option><option value="x10">X.0.10 · Paseo, experimental</option><option value="19.8">v0.19.8 · completa, todos os modos</option></select></div>
 <main id="app">
   <!-- ═══ RADAR ═══ -->
   <section class="page" id="page-radar" aria-labelledby="h-radar">
@@ -537,6 +538,7 @@ body.v20 .topbar,body.v20 #app,body.v20 nav.bottom,body.v20 #btnEmergency{displa
     <button class="nav-btn" data-page="codebook"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6M9 12h6M9 15h4"/></svg>Código</button>
   </div>
 </nav>
+<script src="live/exp.js"></script><script src="live/xp.js"></script>
 <script>
 "use strict";
 /* ════════════════════════════════════════════════════════════════
@@ -551,7 +553,8 @@ body.v20 .topbar,body.v20 #app,body.v20 nav.bottom,body.v20 #btnEmergency{displa
 const $ = (id) => document.getElementById(id);
 const DENTRO = !!(window.claude && window.claude.use);          // dentro de Claude hai Drive e versión anterior; fóra, non
 let V20 = true; try { V20 = !DENTRO || localStorage.getItem("navia.version") !== "19.8"; } catch (e) {}
-let VERSION = V20 ? "v0.20" : "v0.19.8";
+let XPK = ""; if (V20) try { { const v = localStorage.getItem("navia.version"); XPK = /^x\d+$/.test(v) ? "x10" : ""; } } catch (e) {}
+let VERSION = V20 ? (XPK ? "X.0.10" : "v0.20") : "v0.19.8";
 const conGPS = "geolocation" in navigator && !DENTRO;           // as páxinas de Claude non poden ler a posición
 let lastError = "";
 function reportError(msg) {
@@ -2047,7 +2050,7 @@ async function startLive() {
     const L = live.ms[live.view] + 60; Object.assign(live, { on: true, tl: null, blind: "", blindAt: 0, said: {}, lastRes: performance.now(), frames: 0, lat: L, period: L });
     resetNav("directo"); nav.mode = "directo"; keepAwake(true);
     live.crop = null; GT.kill(); demoOff(); $("btnDemo").hidden = true; $("stage").hidden = $("btnWay").hidden = $("liveRow").hidden = $("recPanel").hidden = false; paintFind(); $("btnFail").hidden = !PV.on; $("liveInfo").hidden = false; $("liveIntro").hidden = true; $("exampleTag").hidden = true; btn.textContent = "Parar directo"; btn.classList.add("stop");
-    $("mEngine").textContent = live.engine === "gpu" ? "GPU" : "CPU"; setLiveChip("En marcha", "on"); liveMsg(V20 ? uT().on : S().on, "ok"); startScan(V20 ? uT().on : S().on + " " + MODE_LABEL[currentMode] + ".");
+    $("mEngine").textContent = live.engine === "gpu" ? "GPU" : "CPU"; setLiveChip("En marcha", "on"); liveMsg(V20 ? uT().on : S().on, "ok"); if (XPK) XP.inicia(XPK, () => $("cam")); startScan(V20 ? uT().on : S().on + " " + MODE_LABEL[currentMode] + ".");
     $("arcLabel").textContent = ARC_LABEL.directo; clearInterval(nav.timer); nav.timer = setInterval(tick, 40); refreshButtons(); nextFrame(); requestAnimationFrame(stageLoop); $("livePanel").scrollIntoView({ block: "start" });
   } catch (e) { closeCamera(); setLiveChip("Parado"); startError(e); }
   finally { live.starting = false; btn.disabled = false; $("liveBar").hidden = true; }
@@ -2061,7 +2064,7 @@ function endNav() {
 }
 function stopLive(why) {
   if (!live.on) return;
-  live.on = false; const keepRec = rec.on || recZip; recStop(); pvStop(); closeCamera(); $("recPanel").hidden = !keepRec;
+  live.on = false; XP.para(); const keepRec = rec.on || recZip; recStop(); pvStop(); closeCamera(); $("recPanel").hidden = !keepRec;
   nav.seek = null; $("btnDemo").hidden = false; $("stage").hidden = $("btnWay").hidden = $("liveRow").hidden = $("findRow").hidden = $("btnSeek").hidden = true; $("liveInfo").hidden = true; $("liveIntro").hidden = false; const b = $("btnLive"); b.textContent = "Iniciar directo"; b.classList.remove("stop");
   setLiveChip("Parado"); const m = tr(why) || (V20 ? uT().off : S().off); $("liveMsg").textContent = m; addLog(m, "warn"); speak(m, { interrupt: true }); endNav();
 }
@@ -3317,12 +3320,12 @@ $("btnReplay").addEventListener("click", () => { ensureAudio(); if (lastResult) 
 
 /* ═══ v20 ═══ Unha soa pantalla para Paseo. O motor e as regras son os da v19.8; os cambios de comportamento levan «V20» diante. */
 const U = {
-  gl: { avT: "Antes de empezar", av1: "Isto é un prototipo en probas. Non substitúe o bastón nin o can guía. Úsao sempre con alguén ao lado que vexa.", av2: "Non detecta escaleiras, nin de subida nin de baixada.", av3: "Non detecta portas de cristal, e moitas veces non ve o bordo da beirarrúa, sobre todo se non está pintado.", av4: "Non sabe se vén tráfico nin se o semáforo está en verde.", av5: "O silencio non significa que o camiño estea libre. Tamén pode equivocarse cando avisa.", ok: "Entendido", paseo: "Paseo", on: "Paseo en marcha.", off: "Paseo parado.", go: "Empezar paseo", stop: "Parar", abre: "Abrindo…", way: "Por onde podo ir?", seek: "Seguir guía do chan", rep: "Repetir o último", rec: "Gravar paseo", recS: "Parar gravación", recA: "Preparando a gravación…", del: "Borrar do móbil as gravacións", del2: "Seguro? Preme outra vez para borralas", delOk: "Gravacións borradas do móbil.",
+  gl: { avT: "Antes de empezar", av1: "Isto é un prototipo en probas. Non substitúe o bastón nin o can guía. Úsao sempre con alguén ao lado que vexa.", av2: "Non detecta escaleiras, nin de subida nin de baixada.", av3: "Non detecta portas de cristal, e moitas veces non ve o bordo da beirarrúa, sobre todo se non está pintado.", av4: "Non sabe se vén tráfico nin se o semáforo está en verde.", av5: "O silencio non significa que o camiño estea libre. Tamén pode equivocarse cando avisa.", ok: "Entendido", paseo: "Paseo", on: "Paseo en marcha.", off: "Paseo parado.", xp: "Experimental: próbaa só con alguén ao lado que vexa. Engade avisos de bordos, relevo, escaleiras e semáforos. Para o semáforo, párate e levanta o móbil ata ter a caixa na imaxe. Nunca cruces polo que diga.", go: "Empezar paseo", stop: "Parar", abre: "Abrindo…", way: "Por onde podo ir?", seek: "Seguir guía do chan", rep: "Repetir o último", rec: "Gravar paseo", recS: "Parar gravación", recA: "Preparando a gravación…", del: "Borrar do móbil as gravacións", del2: "Seguro? Preme outra vez para borralas", delOk: "Gravacións borradas do móbil.",
     prT: "Practicar na casa", pr1: "Escoita os sons antes de saír. Segue o ton suave e afástate dos pitidos.", demo: "Escoitar todos, con explicación", demoS: "Parar a mostra", caT: "Proba de cinco minutos na casa", ca1: "Pon o móbil na vertical, á altura do peito, coa cámara cara a adiante e un pouco inclinada cara ao chan.", ca2: "Preme «Empezar paseo» e queda parado diante dunha parede, a dous ou tres metros.", ca3: "Achégate amodo, coa man por diante. Primeiro oirás pitidos e despois «Alto».", ca4: "Xira cara a un sitio despexado. Se cala, só significa que non ve nada.",
     ajT: "Axustes", lang: "Idioma", voz: "Quen le os avisos", vozApp: "A voz da app", vozLec: "O meu lector de pantalla (VoiceOver ou TalkBack)", vol: "Volume dos sons:", vel: "Velocidade da voz:", alt: "Altura do móbil desde o chan:", altH: "Mide desde o chan ata onde levas o móbil. Se está mal, todas as distancias saen mal.", gps: "Gardar a posición GPS ao gravar", gpsH: "Só se garda dentro da gravación. Quen reciba o arquivo saberá por onde pasaches.",
     coT: "Como avisa", co1: "Ton suave: vai cara a ese lado.", co2: "Pitidos: hai un obstáculo dese lado, ou de fronte se soan nos dous. Canto máis seguidos, máis preto.", co3: "«Alto», cun son grave e vibración: para. Tes algo a menos dun metro.", co4: "Zunido nun lado: vas a carón dunha parede.", co5: "Dúas notas suaves mentres andas: o móbil está mal inclinado. Se soben, levántao un pouco; se baixan, inclínao un pouco máis cara ao chan.",
     lic: "Distancias: Depth Anything V2 Small (Apache-2.0). Motor: ONNX Runtime Web (MIT). As imaxes non saen do móbil, agás que graves un paseo.", sons: ["Ir á esquerda", "Ir á dereita", "Vas ben", "Obstáculo á esquerda", "Obstáculo á dereita", "Obstáculo de fronte", "Aviso importante", "Alto"], ver: "Versión" },
-  es: { avT: "Antes de empezar", av1: "Esto es un prototipo en pruebas. No sustituye al bastón ni al perro guía. Úsalo siempre con alguien al lado que vea.", av2: "No detecta escaleras, ni de subida ni de bajada.", av3: "No detecta puertas de cristal, y muchas veces no ve el bordillo, sobre todo si no está pintado.", av4: "No sabe si viene tráfico ni si el semáforo está en verde.", av5: "El silencio no significa que el camino esté libre. También puede equivocarse cuando avisa.", ok: "Entendido", paseo: "Paseo", on: "Paseo en marcha.", off: "Paseo parado.", go: "Empezar paseo", stop: "Parar", abre: "Abriendo…", way: "¿Por dónde puedo ir?", seek: "Seguir guía del suelo", rep: "Repetir lo último", rec: "Grabar paseo", recS: "Parar grabación", recA: "Preparando la grabación…", del: "Borrar del móvil las grabaciones", del2: "¿Seguro? Pulsa otra vez para borrarlas", delOk: "Grabaciones borradas del móvil.",
+  es: { avT: "Antes de empezar", av1: "Esto es un prototipo en pruebas. No sustituye al bastón ni al perro guía. Úsalo siempre con alguien al lado que vea.", av2: "No detecta escaleras, ni de subida ni de bajada.", av3: "No detecta puertas de cristal, y muchas veces no ve el bordillo, sobre todo si no está pintado.", av4: "No sabe si viene tráfico ni si el semáforo está en verde.", av5: "El silencio no significa que el camino esté libre. También puede equivocarse cuando avisa.", ok: "Entendido", paseo: "Paseo", on: "Paseo en marcha.", off: "Paseo parado.", xp: "Experimental: pruébala solo con alguien al lado que vea. Añade avisos de bordillos, relieve, escaleras y semáforos. Para el semáforo, párate y levanta el móvil hasta tener la caja en la imagen. Nunca cruces por lo que diga.", go: "Empezar paseo", stop: "Parar", abre: "Abriendo…", way: "¿Por dónde puedo ir?", seek: "Seguir guía del suelo", rep: "Repetir lo último", rec: "Grabar paseo", recS: "Parar grabación", recA: "Preparando la grabación…", del: "Borrar del móvil las grabaciones", del2: "¿Seguro? Pulsa otra vez para borrarlas", delOk: "Grabaciones borradas del móvil.",
     prT: "Practicar en casa", pr1: "Escucha los sonidos antes de salir. Sigue el tono suave y aléjate de los pitidos.", demo: "Escuchar todos, con explicación", demoS: "Parar la muestra", caT: "Prueba de cinco minutos en casa", ca1: "Pon el móvil en vertical, a la altura del pecho, con la cámara hacia delante y un poco inclinada hacia el suelo.", ca2: "Pulsa «Empezar paseo» y quédate parado delante de una pared, a dos o tres metros.", ca3: "Acércate despacio, con la mano por delante. Primero oirás pitidos y después «Alto».", ca4: "Gira hacia un sitio despejado. Si calla, solo significa que no ve nada.",
     ajT: "Ajustes", lang: "Idioma", voz: "Quién lee los avisos", vozApp: "La voz de la app", vozLec: "Mi lector de pantalla (VoiceOver o TalkBack)", vol: "Volumen de los sonidos:", vel: "Velocidad de la voz:", alt: "Altura del móvil desde el suelo:", altH: "Mide desde el suelo hasta donde llevas el móvil. Si está mal, todas las distancias salen mal.", gps: "Guardar la posición GPS al grabar", gpsH: "Solo se guarda dentro de la grabación. Quien reciba el archivo sabrá por dónde has pasado.",
     coT: "Cómo avisa", co1: "Tono suave: ve hacia ese lado.", co2: "Pitidos: hay un obstáculo a ese lado, o de frente si suenan en los dos. Cuanto más seguidos, más cerca.", co3: "«Alto», con un sonido grave y vibración: para. Tienes algo a menos de un metro.", co4: "Zumbido en un lado: vas junto a una pared.", co5: "Dos notas suaves mientras andas: el móvil está mal inclinado. Si suben, levántalo un poco; si bajan, inclínalo un poco más hacia el suelo.",
@@ -3336,7 +3339,7 @@ const pvLimpo = $("pvMsg").textContent;
 function vPaint() {
   if (!V20) return; const t = uT(), on = live.on, st = live.starting;
   document.documentElement.lang = settings.lang === "gl" ? "gl" : "es"; document.querySelectorAll("#v20 [data-t]").forEach((e) => setT(e, t[e.dataset.t]));
-  setT($("vGo"), st ? t.abre : on ? t.stop : t.go); $("vGo").disabled = st; $("vGo").classList.toggle("stop", on); $("vLive").hidden = !on; $("vMore").hidden = on || st; $("vSel").hidden = on || st || !DENTRO; $("vSeek").setAttribute("aria-pressed", String(!!nav.seek));
+  setT($("vGo"), st ? t.abre : on ? t.stop : t.go); $("vGo").disabled = st; $("vGo").classList.toggle("stop", on); $("vLive").hidden = !on; $("vMore").hidden = on || st; $("vXp").hidden = !XPK || on; $("vSel").hidden = on || st || (!DENTRO && !$("vAviso").hidden); $("vSeek").setAttribute("aria-pressed", String(!!nav.seek));
   setT($("vRec"), PV.on ? t.recS : PV.starting ? t.recA : t.rec); $("vRec").disabled = PV.starting; $("pvMsg").hidden = $("pvMsg").textContent === pvLimpo; $("pvState").hidden = !$("pvState").textContent;
   setT($("btnPvPend"), settings.lang === "gl" ? "Subir pendentes" : "Subir pendientes"); setT($("vDemo"), $("btnDemo").textContent === "Parar la muestra" ? t.demoS : t.demo); $("vGpsBox").hidden = !conGPS; $("vSelL").textContent = t.ver;
   $("vLang").value = settings.lang; $("vVoz").value = settings.voice ? "1" : "0"; $("vVol").value = settings.son; $("vVel").value = Math.round(settings.rate * 10); $("vAlt").value = settings.camH; $("vGps").checked = !!settings.gps;
@@ -3345,7 +3348,7 @@ function vPaint() {
 }
 function setVersion(v, start) {
   if (!start) { if (live.on) stopLive(); if (PV.on) pvStop(); demoOff(); GT.kill(); try { localStorage.setItem("navia.version", v); } catch (e) {} }
-  V20 = !DENTRO || v !== "19.8"; VERSION = V20 ? "v0.20" : "v0.19.8"; document.body.classList.toggle("v20", V20); $("v20").hidden = !V20; $("vSel").hidden = !DENTRO; $("vSelV").value = V20 ? "20" : "19.8";
+  V20 = !DENTRO || v !== "19.8"; XPK = V20 && /^x\d+$/.test(v) ? "x10" : ""; VERSION = V20 ? (XPK ? "X.0.10" : "v0.20") : "v0.19.8"; $("vVer").textContent = XPK ? "X.0.10, experimental" : "v0.20"; document.body.classList.toggle("v20", V20); $("v20").hidden = !V20; if (!DENTRO) $("vSelV").querySelector('[value="19.8"]')?.remove(); $("vSel").hidden = false; $("vSelV").value = XPK || (V20 ? "20" : "19.8");
   for (const { e, m, to } of vMOV) if (V20) $(to).append(e); else m.after(e);
   if (V20) { document.querySelector('.nav-btn[data-page="radar"]').click(); const m = settings.mode; setMode("paseo", true); settings.mode = m; saveSettings(); let ok = false; try { ok = localStorage.getItem("navia.aviso") === "20"; } catch (e) {} $("vAviso").hidden = ok; $("vPaseo").hidden = $("vMore").hidden = !ok; vPaint(); if (!ok) $("vMore").hidden = true; }
   else { document.documentElement.lang = "es"; $("liveMsg").removeAttribute("aria-live"); setT($("btnPvPend"), "Subir pendientes"); $("pvMsg").hidden = $("pvState").hidden = false; $("vSelL").textContent = "Versión"; setMode(MODE_LABEL[settings.mode] && settings.mode !== "pausa" ? settings.mode : "interior", true); }
@@ -3391,7 +3394,7 @@ O|arbol|árbol en la acera|0.2|0.5|2.2|0|0|0.8
 O|persona|persona que viene|-1.2|-0.7|3.4|0|1|0.7
 S|bordillo|bordillo de bajada|0|2.9
 D|Ejemplo, no es una foto tuya. Terraza a la derecha con un toldo bajo a la altura de la cabeza, a 1,3 metros. Detrás, un árbol a 2,2 metros.`;
-setVersion(V20 ? "20" : "19.8", true);
+XP.base = "live/"; setVersion(XPK || (V20 ? "20" : "19.8"), true);
 renderScene(parseLines(EXAMPLE, true));
 window.addEventListener("resize", stillRadar);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(stillRadar);

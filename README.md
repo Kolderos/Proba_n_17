@@ -1,10 +1,17 @@
-# NAV-IA v0.20 (prototipo en probas)
+# NAV-IA (prototipo en probas)
 
 Páxina web para o móbil que avisa con sons, vibración e voz do que hai diante de quen camiña. Está pensada para persoas cegas ou con baixa visión.
 
 **Non está lista para usarse na rúa sen axuda.** Non substitúe o bastón nin o can guía. Úsase sempre con alguén ao lado que vexa.
 
 Non detecta escaleiras, portas de cristal nin moitos bordos de beirarrúa. Non sabe se vén tráfico nin se o semáforo está en verde. O silencio non significa que o camiño estea libre.
+
+## Versións
+
+Escóllese ao final da páxina, en «Versión». A páxina lembra a última escollida nese móbil.
+
+- **v0.20:** a estable de probas. Sae por defecto.
+- **X.0.10, experimental:** engade avisos de bordos, relevo no chan, escaleiras e semáforos. Falla máis e próbase só con alguén ao lado que vexa. Nunca se cruza polo que diga.
 
 ## Estado
 
